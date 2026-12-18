@@ -75,7 +75,13 @@ def load(path: str) -> Recording:
     for rec in _lines(path):
         ch = rec.get("ch")
         if ch == "meta":
-            meta = rec
+            # A second meta line means the recorder was restarted on the same
+            # file: everything before it is a separate segment.
+            if book is not None and not in_gap:
+                n_gaps += 1
+                segment += 1
+            in_gap = True
+            meta = meta or rec
             book = L2Book(rec["tick_size"], rec["lot_size"])
             continue
         if book is None:

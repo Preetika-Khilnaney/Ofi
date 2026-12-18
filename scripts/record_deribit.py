@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import gzip
+import os
 import json
 import time
 
@@ -35,6 +36,9 @@ class Recorder:
         self.book_ch = f"book.{instrument}.100ms"
         self.trades_ch = f"trades.{instrument}.100ms"
         self.end = time.time() + minutes * 60
+        os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+        # Append, so a second run adds to the same file; the loader treats the
+        # restart as a data gap.
         self.f = gzip.open(out, "at")
         self.last_change = None
         self.counts = {"book": 0, "trades": 0, "gap": 0}
